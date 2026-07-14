@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Hi Chummi 🐧💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2b2f6b;
+    --sky-mid:#6a5bb0;
+    --sky-bottom:#ff9fb3;
+    --snow:#f3f8ff;
+    --snow-shadow:#dbe8fb;
+    --ink:#232946;
+    --belly:#fbfdff;
+    --beak:#ffb04c;
+    --beak-dark:#f2933a;
+    --blush:#ff8fa3;
+    --heart:#ff4f70;
+    --heart-light:#ff8aa3;
+    --bow:#ff6f9c;
+    --bow-dark:#e0507e;
+    --card:#fffaf6;
+    --btn-yes:#3ac97e;
+    --btn-yes-dark:#279a5c;
+    --btn-no:#ff6b6b;
+    --btn-no-dark:#e14e4e;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden;
+    font-family:'Nunito', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+  }
+  body{
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-bottom) 100%);
+    position:relative;
+  }
+
+  /* ---------- Ambient snow ---------- */
+  #snowfield{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;}
+  .flake{
+    position:absolute; top:-5%; border-radius:50%;
+    background:rgba(255,255,255,.85);
+    animation: fall linear infinite;
+    filter: blur(.2px);
+  }
+  @keyframes fall{
+    0%{ transform: translateY(-10vh) translateX(0); opacity:0;}
+    10%{opacity:.9;}
+    100%{ transform: translateY(110vh) translateX(20px); opacity:.7;}
+  }
+
+  #ground{
+    position:fixed; left:0; right:0; bottom:0; height:22vh;
+    background: linear-gradient(180deg, var(--snow) 0%, var(--snow-shadow) 100%);
+    border-top-left-radius: 50% 30px; border-top-right-radius: 50% 30px;
+    z-index:2;
+  }
+
+  /* ---------- Stage / scenes ---------- */
+  #stage{
+    position:relative; width:100%; height:100%; z-index:3;
+  }
+  .scene{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding-bottom: 20vh;
+    opacity:0; pointer-events:none;
+    transform: translateY(10px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .scene.active{ opacity:1; pointer-events:auto; transform:translateY(0); }
+
+  .bubble{
+    background: var(--card);
+    border-radius: 22px;
+    padding: 16px 22px;
+    max-width: min(86vw, 460px);
+    text-align:center;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size: clamp(1.05rem, 3.2vw, 1.4rem);
+    color: var(--ink);
+    box-shadow: 0 10px 30px rgba(20,10,40,.25);
+    position:relative;
+    margin-bottom: 18px;
+    animation: pop-in .5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .bubble:after{
+    content:"";
+    position:absolute; left:50%; bottom:-14px; transform:translateX(-50%);
+    border-width:14px 12px 0 12px;
+    border-style:solid;
+    border-color: var(--card) transparent transparent transparent;
+  }
+  @keyframes pop-in{
+    0%{ transform: scale(.7) translateY(10px); opacity:0;}
+    100%{ transform: scale(1) translateY(0); opacity:1;}
+  }
+
+  .stage-actors{
+    display:flex; align-items:flex-end; justify-content:center; gap:6px;
+    height: 46vh; min-height: 260px; position:relative;
+  }
+
+  /* ---------- Penguin ---------- */
+  .penguin-wrap{
+    position:relative;
+    animation: idle-bounce 2.6s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  .penguin-wrap.female{ animation-delay:.3s; }
+  @keyframes idle-bounce{
+    0%,100%{ transform: translateY(0) rotate(0deg);}
+    50%{ transform: translateY(-6px) rotate(-1.2deg);}
+  }
+  .penguin{ display:block; overflow:visible; }
+  .flipper{ transform-box: fill-box; transform-origin: 50% 0%; }
+  .flipper.left{ animation: wave-left 3.4s ease-in-out infinite; }
+  .flipper.right{ animation: wave-right 3.9s ease-in-out infinite; }
+  @keyframes wave-left{
+    0%,100%{ transform: rotate(-8deg);} 50%{ transform: rotate(6deg);}
+  }
+  @keyframes wave-right{
+    0%,100%{ transform: rotate(8deg);} 50%{ transform: rotate(-6deg);}
+  }
+  .eyelid{ transform-box: fill-box; transform-origin:center; animation: blink 4.6s ease-in-out infinite; }
+  .penguin-wrap.female .eyelid{ animation-delay: 1.1s; }
+  @keyframes blink{
+    0%, 92%, 100%{ transform: scaleY(0.02);} 95%{ transform: scaleY(1);}
+  }
+  .brow-happy{ display:block; }
+  .brow-angry{ display:none; }
+  .mouth-happy{ display:block; }
+  .mouth-angry{ display:none; }
+  .penguin-wrap.angry .brow-happy{ display:none; }
+  .penguin-wrap.angry .brow-angry{ display:block; }
+  .penguin-wrap.angry .mouth-happy{ display:none; }
+  .penguin-wrap.angry .mouth-angry{ display:block; }
+  .penguin-wrap.angry{ animation: shake-mad .35s ease-in-out 2; }
+  @keyframes shake-mad{
+    0%,100%{ transform: translateY(0) rotate(0);}
+    25%{ transform: translateY(-2px) rotate(-4deg);}
+    75%{ transform: translateY(-2px) rotate(4deg);}
+  }
+  .cheek{ opacity:.85; }
+
+  .heart-hold{
+    position:absolute; transform-box:fill-box; transform-origin:center;
+    animation: heartbeat 1.15s ease-in-out infinite;
+  }
+  @keyframes heartbeat{
+    0%,100%{ transform: scale(1);} 50%{ transform: scale(1.14);}
+  }
+
+  .caption-tag{
+    position:absolute; bottom:-26px; left:50%; transform:translateX(-50%);
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:.85rem;
+    color:#fff; background:rgba(35,41,70,.55); padding:3px 12px; border-radius:20px;
+    white-space:nowrap; opacity:0; animation: tagshow .6s ease .9s forwards;
+  }
+  @keyframes tagshow{ to{ opacity:1; } }
+
+  /* female slide-in for pull scene */
+  .penguin-wrap.slide-in{ animation: none; opacity:0; transform: translateX(120px);}
+  .penguin-wrap.slide-in.enter{
+    animation: pull-in 1s cubic-bezier(.34,1.56,.64,1) forwards, idle-bounce 2.6s ease-in-out 1s infinite;
+  }
+  @keyframes pull-in{
+    0%{ opacity:0; transform: translateX(120px) rotate(6deg);}
+    70%{ opacity:1; transform: translateX(-6px) rotate(-2deg);}
+    100%{ opacity:1; transform: translateX(0) rotate(0);}
+  }
+
+  /* ---------- Buttons ---------- */
+  .choices{ display:flex; gap:18px; margin-top:6px; position:relative; z-index:5; }
+  .choice-btn{
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:1.05rem;
+    padding:12px 30px; border-radius: 999px; border:none; cursor:pointer;
+    color:#fff; box-shadow: 0 8px 0 rgba(0,0,0,.15), 0 10px 20px rgba(0,0,0,.2);
+    transition: transform .12s ease;
+  }
+  .choice-btn:active{ transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,.15);}
+  .btn-yes{ background: linear-gradient(180deg, var(--btn-yes), var(--btn-yes-dark)); }
+  .btn-no{ background: linear-gradient(180deg, var(--btn-no), var(--btn-no-dark)); position:relative; }
+
+  .btn-no.dodging{ position:fixed; z-index: 100;} /* Added z-index to ensure it stays on top */
+
+  .tease{
+    margin-top:14px; font-family:'Fredoka',sans-serif; font-weight:600;
+    color:#fff; background:rgba(255,79,112,.85); padding:8px 18px; border-radius:16px;
+    font-size:.95rem; opacity:0; transform: translateY(6px);
+    transition: opacity .35s ease, transform .35s ease;
+    text-align:center; max-width:80vw;
+  }
+  .tease.show{ opacity:1; transform:translateY(0); }
+
+  .primary-btn{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.1rem;
+    padding:13px 34px; border-radius:999px; border:none; cursor:pointer;
+    background: linear-gradient(180deg, #ffd166, #f2a83c); color:#4a2e05;
+    box-shadow: 0 8px 0 #b8791f, 0 10px 20px rgba(0,0,0,.25);
+    transition: transform .12s ease; margin-top:6px;
+  }
+  .primary-btn:active{ transform: translateY(4px); box-shadow: 0 4px 0 #b8791f;}
+
+  /* ---------- Confetti / hearts ---------- */
+  #burstLayer{ position:fixed; inset:0; pointer-events:none; z-index:10; overflow:hidden; }
+  .confetti-heart{
+    position:absolute; top:-10%; font-size:1.4rem;
+    animation: drop-heart linear forwards;
+  }
+  @keyframes drop-heart{
+    0%{ transform: translateY(0) rotate(0deg); opacity:1;}
+    100%{ transform: translateY(110vh) rotate(340deg); opacity:.9;}
+  }
+
+  .final-title{
+    font-family:'Fredoka',sans-serif; font-weight:700; color:#fff;
+    font-size: clamp(1.6rem, 6vw, 2.6rem); text-shadow: 0 4px 20px rgba(0,0,0,.35);
+    margin-bottom: 6px; text-align:center;
+  }
+  .final-sub{
+    font-family:'Nunito',sans-serif; color:#fff; opacity:.9; text-align:center;
+    margin-bottom: 18px; font-size:1rem;
+  }
+
+  #tapHint{
+    position:absolute; top:18px; left:50%; transform:translateX(-50%);
+    color:#fff; font-family:'Fredoka',sans-serif; font-size:.85rem; opacity:.75;
+    letter-spacing:.5px; z-index:6;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration:.001s !important; }
+  }
+</style>
+</head>
+<body>
+<div id="snowfield"></div>
+<div id="ground"></div>
+<div id="burstLayer"></div>
+
+<div id="stage">
+
+  <!-- SCENE 1: Welcome -->
+  <section class="scene active" id="scene1">
+    <div class="bubble" id="s1-bubble">Hi Chummi 👋💗</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s1-male"></div>
+    </div>
+    <button class="primary-btn" id="s1-next">Tap me →</button>
+  </section>
+
+  <!-- SCENE 2: Pulls the female penguin in -->
+  <section class="scene" id="scene2">
+    <div class="bubble" id="s2-bubble">How are you doing today? 🥹</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s2-male"></div>
+      <div class="penguin-wrap female slide-in" id="s2-female" style="position:relative;">
+        <span class="caption-tag">that's you, chummi 🐧💕</span>
+      </div>
+    </div>
+    <button class="primary-btn" id="s2-next">Aww, continue →</button>
+  </section>
+
+  <!-- SCENE 3: Question 1 -->
+  <section class="scene" id="scene3">
+    <div class="bubble" id="s3-bubble">Will you come watch the new Spider-Man movie with me?</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s3-male"></div>
+      <div class="penguin-wrap female" id="s3-female"></div>
+    </div>
+    <div class="choices">
+      <button class="choice-btn btn-yes" id="s3-yes">Yes</button>
+      <button class="choice-btn btn-no" id="s3-no">No</button>
+    </div>
+    <div class="tease" id="s3-tease"></div>
+  </section>
+
+  <!-- SCENE 4: reveal line -->
+  <section class="scene" id="scene4">
+    <div class="bubble">They say only a boyfriend and girlfriend can watch their first Spider-Man movie together... 👀</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s4-male"></div>
+      <div class="penguin-wrap female" id="s4-female"></div>
+    </div>
+    <button class="primary-btn" id="s4-next">Wait, what? →</button>
+  </section>
+
+  <!-- SCENE 5: Question 2 -->
+  <section class="scene" id="scene5">
+    <div class="bubble" id="s5-bubble">So... does that mean you'll be my girlfriend that day? 🙈</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s5-male"></div>
+      <div class="penguin-wrap female" id="s5-female"></div>
+    </div>
+    <div class="choices">
+      <button class="choice-btn btn-yes" id="s5-yes">Yes</button>
+      <button class="choice-btn btn-no" id="s5-no">No</button>
+    </div>
+    <div class="tease show" id="s5-tease">Don't even dare click the no button, chummi 😤</div>
+  </section>
+
+  <!-- SCENE 6: Final -->
+  <section class="scene" id="scene6">
+    <div class="final-title">Good girl. See you soon 💕</div>
+    <div class="final-sub">— your penguin, always waiting for you 🐧</div>
+    <div class="stage-actors">
+      <div class="penguin-wrap male" id="s6-male"></div>
+      <div class="penguin-wrap female" id="s6-female"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= Penguin SVG builder ================= */
+function penguinSVG({ female=false, holdHeart=false } = {}){
+  const scale = female ? 0.8 : 1;
+  const w = Math.round(150*scale), h = Math.round(200*scale);
+  const bowMarkup = female ? `
+    <g transform="translate(64,4)">
+      <polygon points="0,10 16,0 16,20" fill="var(--bow-dark)"/>
+      <polygon points="32,10 16,0 16,20" fill="var(--bow)"/>
+      <circle cx="16" cy="10" r="5" fill="var(--bow-dark)"/>
+    </g>` : '';
+  const lashes = female ? `
+      <line x1="52" y1="46" x2="46" y2="40" stroke="#4a2540" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="98" y1="46" x2="104" y2="40" stroke="#4a2540" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const heartMarkup = holdHeart ? `
+    <g class="heart-hold" transform="translate(6,86)">
+      <path d="M17 30 C-6 14 -2 -6 14 -4 C18 -3 20 0 20 3 C20 0 22 -3 26 -4 C42 -6 46 14 23 30 Z"
+        fill="var(--heart)" stroke="var(--heart-light)" stroke-width="1.5" transform="scale(0.85)"/>
+    </g>` : '';
+
+  return `
+  <svg class="penguin" width="${w}" height="${h}" viewBox="0 0 150 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="75" cy="188" rx="46" ry="8" fill="rgba(20,20,40,.18)"/>
+    <ellipse cx="52" cy="176" rx="15" ry="9" fill="var(--beak-dark)"/>
+    <ellipse cx="98" cy="176" rx="15" ry="9" fill="var(--beak-dark)"/>
+    <ellipse cx="75" cy="120" rx="55" ry="72" fill="var(--ink)"/>
+    <ellipse cx="75" cy="132" rx="34" ry="52" fill="var(--belly)"/>
+    <ellipse class="flipper left" cx="26" cy="105" rx="14" ry="38" fill="var(--ink)"/>
+    <ellipse class="flipper right" cx="124" cy="105" rx="14" ry="38" fill="var(--ink)"/>
+    ${heartMarkup}
+    <circle cx="75" cy="58" r="46" fill="var(--ink)"/>
+    <ellipse cx="75" cy="66" rx="30" ry="27" fill="var(--belly)"/>
+    ${bowMarkup}
+    <ellipse class="cheek" cx="50" cy="72" rx="8" ry="5" fill="var(--blush)"/>
+    <ellipse class="cheek" cx="100" cy="72" rx="8" ry="5" fill="var(--blush)"/>
+    <g class="brow-happy">
+      <path d="M45 40 Q52 34 60 40" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M90 40 Q98 34 105 40" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="brow-angry">
+      <path d="M44 44 L62 38" stroke="#c0272d" stroke-width="4" stroke-linecap="round"/>
+      <path d="M106 44 L88 38" stroke="#c0272d" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g>
+      <circle cx="58" cy="58" r="9" fill="#fff"/>
+      <circle cx="92" cy="58" r="9" fill="#fff"/>
+      <circle cx="59" cy="59" r="5" fill="#20232e"/>
+      <circle cx="93" cy="59" r="5" fill="#20232e"/>
+      <rect class="eyelid" x="49" y="50" width="18" height="18" fill="var(--ink)"/>
+      <rect class="eyelid" x="83" y="50" width="18" height="18" fill="var(--ink)"/>
+    </g>
+    ${lashes}
+    <polygon points="66,72 84,72 75,86" fill="var(--beak)"/>
+    <g class="mouth-happy">
+      <path d="M64 90 Q75 100 86 90" stroke="#c0272d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="mouth-angry">
+      <path d="M66 92 L84 92" stroke="#c0272d" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+document.getElementById('s1-male').innerHTML = penguinSVG({ holdHeart:true });
+document.getElementById('s2-male').innerHTML = penguinSVG({});
+document.getElementById('s2-female').innerHTML = penguinSVG({ female:true });
+document.getElementById('s3-male').innerHTML = penguinSVG({});
+document.getElementById('s3-female').innerHTML = penguinSVG({ female:true });
+document.getElementById('s4-male').innerHTML = penguinSVG({ holdHeart:true });
+document.getElementById('s4-female').innerHTML = penguinSVG({ female:true });
+document.getElementById('s5-male').innerHTML = penguinSVG({});
+document.getElementById('s5-female').innerHTML = penguinSVG({ female:true });
+document.getElementById('s6-male').innerHTML = penguinSVG({ holdHeart:true });
+document.getElementById('s6-female').innerHTML = penguinSVG({ female:true });
+
+/* ================= Snowflakes ================= */
+const snowfield = document.getElementById('snowfield');
+for(let i=0;i<40;i++){
+  const f = document.createElement('div');
+  f.className='flake';
+  const size = 3 + Math.random()*5;
+  f.style.width = f.style.height = size+'px';
+  f.style.left = Math.random()*100+'vw';
+  f.style.animationDuration = (8+Math.random()*10)+'s';
+  f.style.animationDelay = (Math.random()*10)+'s';
+  snowfield.appendChild(f);
+}
+
+/* ================= Scene navigation ================= */
+function goTo(id){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+document.getElementById('s1-next').addEventListener('click', ()=>{
+  goTo('scene2');
+  const female = document.getElementById('s2-female');
+  requestAnimationFrame(()=> setTimeout(()=> female.classList.add('enter'), 120));
+});
+document.getElementById('s2-next').addEventListener('click', ()=> goTo('scene3'));
+document.getElementById('s4-next').addEventListener('click', ()=> goTo('scene5'));
+
+/* ================= Confetti hearts ================= */
+function burstHearts(count=26){
+  const layer = document.getElementById('burstLayer');
+  const glyphs = ['💗','💕','💖','✨','🐧'];
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className='confetti-heart';
+    el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.animationDuration = (2.2+Math.random()*1.8)+'s';
+    el.style.animationDelay = (Math.random()*0.6)+'s';
+    el.style.fontSize = (16+Math.random()*18)+'px';
+    layer.appendChild(el);
+    setTimeout(()=> el.remove(), 5000);
+  }
+}
+
+/* ================= Dodging "No" button logic ================= */
+function setupDodgingQuestion({ noBtnId, maleWrapId, teaseId, teaseTexts, onYes, forceMsg, maxDodge=3 }){
+  const noBtn = document.getElementById(noBtnId);
+  const male = document.getElementById(maleWrapId);
+  const tease = teaseId ? document.getElementById(teaseId) : null;
+  let attempts = 0;
+  let forced = false;
+
+  function dodge(e){
+    if(e) e.preventDefault();
+    attempts++;
+    male.classList.remove('angry'); void male.offsetWidth; male.classList.add('angry');
+
+    // Detach the button from its current container and append it to the body
+    // to escape the stacking context created by the .scene transform.
+    if (!noBtn.classList.contains('dodging')) {
+        noBtn.classList.add('dodging');
+        document.body.appendChild(noBtn);
+    }
+
+    const btnRect = noBtn.getBoundingClientRect();
+    const margin = 16;
+    const maxX = window.innerWidth - btnRect.width - margin;
+    const maxY = window.innerHeight - btnRect.height - margin;
+    
+    // Calculate new position
+    let newX = margin + Math.random() * (maxX - margin);
+    let newY = margin + Math.random() * (maxY - margin);
+
+    // Apply new position
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    if(tease){
+      if(attempts >= maxDodge){
+        forced = true;
+        tease.textContent = forceMsg;
+        tease.classList.add('show');
+      } else if(teaseTexts && teaseTexts[attempts-1]){
+        tease.textContent = teaseTexts[attempts-1];
+        tease.classList.add('show');
+      }
+    }
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', dodge);
+  noBtn.addEventListener('touchstart', dodge, { passive:false });
+
+  document.getElementById(noBtnId.replace('-no','-yes')).addEventListener('click', onYes);
+}
+
+setupDodgingQuestion({
+  noBtnId:'s3-no', maleWrapId:'s3-male', teaseId:'s3-tease',
+  teaseTexts: ["Hey! 😠 try again chummi", "Nuh-uh, not that one 😤"],
+  forceMsg: "It's enough chummi, click yes 🥺",
+  onYes: ()=>{
+    burstHearts(20);
+    // Cleanup the detached button before moving to next scene
+    const noBtn = document.getElementById('s3-no');
+    if (noBtn && noBtn.parentNode === document.body) {
+        noBtn.remove();
+    }
+    setTimeout(()=> goTo('scene4'), 350);
+  }
+});
+
+setupDodgingQuestion({
+  noBtnId:'s5-no', maleWrapId:'s5-male', teaseId:'s5-tease',
+  teaseTexts: [], forceMsg: "Don't even dare click the no button, chummi 😤",
+  maxDodge: 1,
+  onYes: ()=>{
+    burstHearts(40);
+     // Cleanup the detached button before moving to next scene
+    const noBtn = document.getElementById('s5-no');
+    if (noBtn && noBtn.parentNode === document.body) {
+        noBtn.remove();
+    }
+    setTimeout(()=> goTo('scene6'), 350);
+  }
+});
+
+/* keep dodging buttons within viewport on resize */
+window.addEventListener('resize', ()=>{
+  document.querySelectorAll('.choice-btn.dodging').forEach(btn=>{
+    const r = btn.getBoundingClientRect();
+    btn.style.left = Math.min(r.left, window.innerWidth-r.width-16)+'px';
+    btn.style.top = Math.min(r.top, window.innerHeight-r.height-16)+'px';
+  });
+});
+</script>
+</body>
+</html>
